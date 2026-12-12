@@ -1,0 +1,103 @@
+---
+title: 'Impact of WC3.0 ruleset changes on team popularity'
+author: "Gertjan Verhoeven"
+date: '2026-12-12'
+summary: "How do coaches preparing for the 2027 World cup react to changes in the Rulespack? We use FUMBBL data from WC training games to find out."
+slug: blood-bowl-wc-rosters
+draft: no
+categories:
+- Blood Bowl
+- Clustering
+- Statistics
+tags:
+- R
+- hclust
+- heatmap
+baseurl: https://bbscholar.org
+image: wc_rulepack_banner.png
+preview: no
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE)
+# Load packages
+library(tidyverse)
+fullrun <- 0
+source("code/data_prep.R")
+```
+
+
+Hi all! I made a plot showing how WC team popularity on FUMBBL changed going from WC2.1 to WC3.0. I used the overview from AndyDavo to categorise the changes into four categories: "nerf", "no change", "buff", "big buff". 
+I transformed SPP to gold using 8 SPP = 30K (elite skill) and defined "big buff" as > 35K increase (cash+ transformed SPP). Increases between 0 and 35K are "buffs", No change is exactly that, no change. And a decrease in cash and/or SPP is a "nerf".
+Dataset is ~ 2000 FUMBBL WC training games under Wc2.1 rules (played august/sept 2026), and ~2000 FUMBBL WC training games under WC3.0 rules (played oct / nov 2026). The changes in popularity are generally what would be expected from the ruleset changes. Blog post in the making.
+
+# How many games do we have?
+
+```{r}
+wc_mbt %>%
+  group_by(wc_version) %>%
+  summarise(n_games = round(n()/2,0)) 
+```
+# What is the WC3.0 rulepack?
+
+At the time of writing, this is what the current rulespack looks like.
+However, with the GW FAQ from december 2026, and the new Night Goblin team, a new WC rulepack update is likely to come out soon.
+
+![](wc3.0_rulepack.png)
+
+# What changes were made?
+
+Coach AndyDavo posted a nice overview of the changes on Discord. The overview shows changes in the World cup ruleset going from version 1 (may 2026) to 2.1 (July 27 2026) to 3.0 (28 oct 2026).
+
+![](wc_ruleset_changes.png)
+Using the information in this graph, I categorized the nerfs and buffs going from WC2.1 to WC3.0.
+
+I transformed SPP to gold using 8 SPP = 30K (elite skill) and defined four categories:
+
+* "big buff" as > 35K increase (cash+SPP).
+* Increases between 0 and 35K are "buffs", 
+* No change is well, no change.
+* And a decrease in cash+SPP is a "nerf".
+
+```{r}
+res <- read.csv("wc3.0_changes.csv")
+
+res <- wc_mbt %>%
+  group_by(race_name, wc_version) %>%
+  filter(race_name != "Night Goblin") %>%
+  summarise(n_games = n()) %>% 
+  ungroup() %>%
+  group_by(wc_version) %>%
+  mutate(tot_games = sum(n_games)) %>%
+  mutate(perc = n_games*100/tot_games) %>%
+  select(-tot_games, -n_games) %>%
+  pivot_wider(values_from = "perc", names_from = "wc_version") %>%
+  mutate(delta = wc3.0 - wc2.1) %>%
+  mutate(delta_color = if_else(delta > 0, "mediumseagreen", "red")) %>%
+  left_join(res, join_by(race_name))
+
+```
+
+
+# Main result: Relation with the ruleset changes
+
+
+```{r fig.dim = c(8, 3}
+res %>%
+  ggplot(aes(x = reorder(race_name, wc3.0))) +
+           geom_linerange(aes(ymin = wc2.1, ymax = wc3.0, color = delta_color)) +
+  scale_color_identity() +
+         geom_point(aes(y = wc2.1), color = "grey") +
+         geom_point(aes(y = wc3.0)) +
+  geom_label(aes(y = -1, label = change, fill = change_color), size = 2) +
+  scale_fill_identity() +
+  geom_hline(yintercept = 0) +
+  coord_flip() +
+  expand_limits(y = 0) + 
+  ggtitle("FUMBBL WC training roster popularity: v3.0 vs v2.1") +
+  labs(x = "teams", y = "") +
+   theme(legend.position = "none")
+```
+
+

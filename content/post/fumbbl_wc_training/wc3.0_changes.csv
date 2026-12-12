@@ -1,0 +1,32 @@
+race_name,change,change_gold,change_spp,total,change_color
+Black Orc,big_buff,20,12,65,lightgreen
+Goblin,big_buff,20,12,65,lightgreen
+Chaos Dwarf,big_buff,20,8,50,lightgreen
+Orc,big_buff,20,8,50,lightgreen
+Skaven,big_buff,20,8,50,lightgreen
+Underworld Denizens,big_buff,20,8,50,lightgreen
+Dwarf,big_buff,0,12,45,lightgreen
+Halfling,big_buff,0,12,45,lightgreen
+Chaos Renegade,big_buff,20,6,42.5,lightgreen
+Ogre,big_buff,20,6,42.5,lightgreen
+Snotling,big_buff,20,6,42.5,lightgreen
+Bretonnian,buff,0,8,30,honeydew
+Chaos Chosen,buff,0,8,30,honeydew
+Imperial Nobility,buff,0,8,30,honeydew
+Khorne,buff,0,8,30,honeydew
+Nurgle,buff,0,8,30,honeydew
+Vampire,buff,0,8,30,honeydew
+Amazon,buff,20,0,20,honeydew
+High Elf,buff,20,0,20,honeydew
+Shambling Undead,buff,20,0,20,honeydew
+Norse,buff,0,2,7.5,honeydew
+Tomb Kings,buff,0,2,7.5,honeydew
+Dark Elf,no_change,0,0,0,grey
+Gnome,no_change,0,0,0,grey
+Lizardmen,no_change,0,0,0,grey
+Necromantic Horror,no_change,0,0,0,grey
+Old World Alliance,no_change,0,0,0,grey
+Slann 2025,nerf,-20,0,-20,salmon
+Human,nerf,0,-6,-22.5,salmon
+Wood Elf,nerf,-40,0,-40,salmon
+Elven Union,nerf,-40,-8,-70,salmon
