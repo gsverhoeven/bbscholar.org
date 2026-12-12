@@ -41,6 +41,7 @@ source("code/make_plot.R")
 fullrun <- 0
 
 if(fullrun){
+  refresh_source <- 0
   source("code/dataprep.R")
   saveRDS(df, file = "data/naf_df.rds")
 } else{
@@ -76,7 +77,8 @@ ggplot(mm, aes(x = reorder(name, -sort_order))) +
          geom_point(aes(y = blood_bowl_2020), color = "grey") +
          geom_point(aes(y = blood_bowl_2025)) +  
          expand_limits(y=0) + coord_flip() + ggtitle("Changes in NAF Tournament meta September 2026 vs 2025") +
-  theme(legend.position = "none") + labs(y = "% Percentage share of games", x = "Team") 
+  theme(legend.position = "none") + labs(y = "% Percentage share of games", x = "Team") +
+   scale_color_identity()
 ```
 
 *Legend to this plot: black dot is % share of NAF tabletop games played for each team in September 2026 (Season 3). Grey dot is the same but for September 2025 (Season 2). increases are colored turquoise, decreases are colored red.*

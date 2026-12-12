@@ -1,6 +1,6 @@
 # NAF dataprep script: from dump tot analysis file
 
-refresh_source <- 0
+
 
 if (refresh_source){
   library(fs)
