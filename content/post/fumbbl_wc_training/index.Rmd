@@ -3,16 +3,14 @@ title: 'Impact of WC3.0 ruleset changes on team popularity'
 author: "Gertjan Verhoeven"
 date: '2026-12-12'
 summary: "How do coaches preparing for the 2027 World cup react to changes in the Rulespack? We use FUMBBL data from WC training games to find out."
-slug: blood-bowl-wc-rosters
+slug: wc3.0_rulepack_changes
 draft: no
 categories:
-- Blood Bowl
-- Clustering
+- World Cup 2027
 - Statistics
 tags:
 - R
-- hclust
-- heatmap
+- ggplot2
 baseurl: https://bbscholar.org
 image: wc_rulepack_banner.png
 preview: no
@@ -20,7 +18,7 @@ preview: no
 
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, message = FALSE)
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
 # Load packages
 library(tidyverse)
 fullrun <- 0
@@ -28,16 +26,18 @@ source("code/data_prep.R")
 ```
 
 
-Hi all! I made a plot showing how WC team popularity on FUMBBL changed going from WC2.1 to WC3.0. I used the overview from AndyDavo to categorise the changes into four categories: "nerf", "no change", "buff", "big buff". 
-I transformed SPP to gold using 8 SPP = 30K (elite skill) and defined "big buff" as > 35K increase (cash+ transformed SPP). Increases between 0 and 35K are "buffs", No change is exactly that, no change. And a decrease in cash and/or SPP is a "nerf".
-Dataset is ~ 2000 FUMBBL WC training games under Wc2.1 rules (played august/sept 2026), and ~2000 FUMBBL WC training games under WC3.0 rules (played oct / nov 2026). The changes in popularity are generally what would be expected from the ruleset changes. Blog post in the making.
+How do coaches preparing for the 2027 World cup react to changes in the Rulespack? We use FUMBBL data from WC training games to find out. I look at changes from WC2.1 to WC3.0 (released on 28 October 2026). 
+
+Dataset is ~ 2000 FUMBBL WC training games under WC2.1 rules (played august/sept/oct 2026), and ~2000 FUMBBL WC training games under WC3.0 rules (played nov/dec 2026). 
+
+Spoiler: The changes in popularity are generally what would be expected from the ruleset changes. 
 
 # How many games do we have?
 
 ```{r}
 wc_mbt %>%
   group_by(wc_version) %>%
-  summarise(n_games = round(n()/2,0)) 
+  summarise(n_games = round(n()/2, 0)) 
 ```
 # What is the WC3.0 rulepack?
 
@@ -51,6 +51,7 @@ However, with the GW FAQ from december 2026, and the new Night Goblin team, a ne
 Coach AndyDavo posted a nice overview of the changes on Discord. The overview shows changes in the World cup ruleset going from version 1 (may 2026) to 2.1 (July 27 2026) to 3.0 (28 oct 2026).
 
 ![](wc_ruleset_changes.png)
+
 Using the information in this graph, I categorized the nerfs and buffs going from WC2.1 to WC3.0.
 
 I transformed SPP to gold using 8 SPP = 30K (elite skill) and defined four categories:
@@ -80,24 +81,28 @@ res <- wc_mbt %>%
 ```
 
 
-# Main result: Relation with the ruleset changes
+# Change in team popularity compared with ruleset changes
 
+The graph shown below is our main result. Black dots are the percentage shares of games played with WC3.0 rulepack, grey dots are for WC2.1 rulepack. Increasing percentages are green, decreases are red. On the left the rulepack changes are summarized with "nerf", "no change", "buff" and "big buff".
 
-```{r fig.dim = c(8, 3}
+```{r fig.dim = c(8, 8)}
 res %>%
   ggplot(aes(x = reorder(race_name, wc3.0))) +
            geom_linerange(aes(ymin = wc2.1, ymax = wc3.0, color = delta_color)) +
   scale_color_identity() +
          geom_point(aes(y = wc2.1), color = "grey") +
          geom_point(aes(y = wc3.0)) +
-  geom_label(aes(y = -1, label = change, fill = change_color), size = 2) +
+  geom_label(aes(y = -1, label = change, fill = change_color), size = 4) +
   scale_fill_identity() +
   geom_hline(yintercept = 0) +
   coord_flip() +
-  expand_limits(y = 0) + 
+  expand_limits(y = -1.5) + 
   ggtitle("FUMBBL WC training roster popularity: v3.0 vs v2.1") +
-  labs(x = "teams", y = "") +
+  labs(x = "teams", y = "% share of games played") +
    theme(legend.position = "none")
 ```
 
+So what do we observe? Basically what one would expect. Big buffs are generally followed by an increase in team popularity.  Teams that go down in popularity either were nerfed or did not receive a buff.
+Little effect is seen for the Stunty teams, with Goblins being an exception.
 
+Curious what the next iteration of the Rulepack will be!
